@@ -10,6 +10,7 @@ alwaysApply: false
 - Do not turn `drew_health` into a Python package; scripts there run on Splunk’s Python.
 - Keep lab IaC in `lab/` — never under `drew_health/`.
 - Lab installs MCP from `lab/vendor/*.tgz` (gitignored), not Splunkbase URL/creds.
+- Pin `SPLUNK_IMAGE` (default `splunk/splunk:9.4.18`). MCP needs 9.3+; never `:latest`.
 
 ## Conventional Commits (required)
 

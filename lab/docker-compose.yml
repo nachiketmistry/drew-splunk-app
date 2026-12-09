@@ -1,9 +1,14 @@
 # Local Splunk lab for building and testing drew_health.
 # Installs the Splunk MCP Server app from a local package under lab/vendor/
 # (not from Splunkbase). Place the .tgz/.spl there before first start.
+#
+# Splunk version: pin via SPLUNK_IMAGE in .env (default below).
+# MCP Server (Splunkbase 7931) supports Enterprise 9.3+ / 9.4 / 10.x — do not use :latest.
 services:
   splunk:
-    image: splunk/splunk:9.3
+    image: ${SPLUNK_IMAGE:-splunk/splunk:9.4.18}
+    # Official images are linux/amd64; required on Apple Silicon.
+    platform: linux/amd64
     container_name: drew-lab-splunk
     environment:
       SPLUNK_START_ARGS: --accept-license
