@@ -27,11 +27,12 @@ If your download uses another name, set `MCP_SERVER_PACKAGE` in `.env` to match.
 
 ## Bring up
 
+From the **repo root**:
+
 ```sh
-# already done if the .tgz is in vendor/
-cp .env.example .env          # set SPLUNK_PASSWORD, DREW_RO_PASSWORD
-docker compose up -d
-./scripts/bootstrap.sh        # drew_ro user; role ships in the app
+make lab-env          # creates lab/.env — set SPLUNK_PASSWORD, DREW_RO_PASSWORD
+make lab              # compose up + bootstrap drew_ro
+make lab-logs         # optional: watch startup
 ```
 
 - Splunk Web: http://localhost:8001  

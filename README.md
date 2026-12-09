@@ -33,14 +33,12 @@ Install `drew_health` and you get dashboards plus the `drew_ro` role. Connect Dr
 ## Dev tooling
 
 ```sh
-uv sync
-uv run python -m tools.install_git_hooks   # once per clone — Conventional Commits
-uv run pytest
-uv run ruff check drew_health/bin tests tools
-uv run python -m tools.package             # → dist/drew_health-<version>.tgz
-uv sync --group cert                       # optional AppInspect
-uv run --group cert python -m tools.appinspect
-uv run python -m tools.publish --draft     # GitHub Release + notes from commits
+make help          # all targets
+make sync hooks    # once per clone
+make check         # lint + tests
+make package       # → dist/drew_health-<version>.tgz
+make appinspect    # optional Splunk AppInspect
+make publish       # draft GitHub Release + notes from commits
 ```
 
 ### Conventional Commits
@@ -53,23 +51,23 @@ fix(lookup): fail open when Drew status API times out
 ci: enforce conventional commits in CI
 ```
 
-- Local: `.githooks/commit-msg` (enable with `uv run python -m tools.install_git_hooks`)
+- Local: `.githooks/commit-msg` (enable with `make hooks`)
 - CI: PR titles are validated; pushes to `main` validate each commit subject
 - Prefer **squash merge** with a conventional PR title so `main` stays a clean changelog
-- `tools.publish` builds GitHub Release notes from `feat` / `fix` / … since the last `v*` tag
+- `make publish` builds GitHub Release notes from `feat` / `fix` / … since the last `v*` tag
 
 Versioned installs for reference live on **[GitHub Releases](https://github.com/nachiketmistry/drew-splunk-app/releases)** (`vX.Y.Z` + `.tgz`), not in the tree.
 
 ## Run the lab
 
-You need Docker. The Splunk MCP Server app is **not** bundled and is **not** downloaded by Compose — copy your Splunkbase download into `lab/vendor/` once. The lab pins **Splunk 10.6.2** by default (`SPLUNK_IMAGE` in `.env`; MCP-forward line — see `lab/README.md`).
+You need Docker. The Splunk MCP Server app is **not** bundled — copy your Splunkbase download into `lab/vendor/` once (default `splunk-mcp-server_220.tgz`). Lab pins **Splunk 10.6.2** (`SPLUNK_IMAGE` in `.env`; see `lab/README.md`).
 
 ```sh
-# e.g. lab/vendor/splunk-mcp-server_220.tgz  (MCP Server 2.2.0)
-cd lab
-cp .env.example .env      # set SPLUNK_PASSWORD and DREW_RO_PASSWORD; keep SPLUNK_IMAGE=10.6.2
-docker compose up -d
-./scripts/bootstrap.sh    # creates the drew_ro *user* (role ships in the app), then prints MCP token next steps
+make lab-env          # creates lab/.env — set SPLUNK_PASSWORD and DREW_RO_PASSWORD
+make lab              # compose up + bootstrap drew_ro user
+# or: make lab-up && make lab-bootstrap
+make lab-logs         # follow startup
+make lab-down         # stop
 ```
 
 Splunk Web: http://localhost:8001, management port: https://localhost:8089 (both bound to localhost only).

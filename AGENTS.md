@@ -35,16 +35,20 @@ Do **not** invent a parallel layout. Do **not** put IaC or release tarballs insi
 
 ## Commands
 
+Prefer **Make** from the repo root (`make help`):
+
 ```sh
-uv sync
-uv run python -m tools.install_git_hooks   # once per clone
-uv run pytest
-uv run ruff check drew_health/bin tests tools
-uv run python -m tools.package
-uv run python -m tools.publish --draft
+make sync hooks    # once per clone
+make check         # lint + tests
+make package
+make publish       # draft GitHub Release
+make lab-env       # create lab/.env — set passwords
+make lab           # up + bootstrap drew_ro user
+make lab-logs
+make lab-down
 ```
 
-Lab: copy MCP Server `.tgz` into `lab/vendor/` (gitignored; default name `splunk-mcp-server_220.tgz`) → `lab/.env` from `.env.example` → `docker compose up -d` → `./scripts/bootstrap.sh` (creates `drew_ro` **user**; role comes from the app). No Splunkbase credentials in Compose. Keep `SPLUNK_IMAGE` pinned (default `splunk/splunk:10.6.2`). Never use `:latest`.
+Lab: MCP `.tgz` in `lab/vendor/` (gitignored; default `splunk-mcp-server_220.tgz`). No Splunkbase credentials in Compose. Keep `SPLUNK_IMAGE` pinned (default `splunk/splunk:10.6.2`). Never use `:latest`.
 
 ## Commits and PRs
 

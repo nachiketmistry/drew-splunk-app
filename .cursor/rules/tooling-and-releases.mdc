@@ -24,11 +24,10 @@ ci: enforce conventional commits
 - Prefer **squash merge** with a conventional PR title.
 - CI validates PR titles; `main` pushes validate commit subjects.
 
-## Packaging / publish
+## Make (preferred)
 
 ```text
-uv run python -m tools.package            # → dist/<app>-<version>.tgz
-uv run python -m tools.publish --draft    # GitHub Release + notes from commits
+make help | check | package | publish | lab | lab-down | hooks
 ```
 
 - Store versioned artifacts on **GitHub Releases**, not in the git tree.
