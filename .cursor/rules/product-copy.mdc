@@ -1,0 +1,32 @@
+---
+description: Never ship internal planning or discussion in customer-facing product surfaces
+alwaysApply: true
+---
+
+# Product copy — no internal planning
+
+**Never ship internal discussions, roadmap notes, or planning language in the product.**
+
+Anything a customer, admin, or MCP client can see must read as finished product copy — not a working doc.
+
+## Forbidden in shipped UI and descriptions
+
+Do **not** put any of the following in dashboard titles/descriptions, visualization text, nav labels, `app.conf` description, saved-search `description=`, or other user-visible strings under `drew_health/`:
+
+- Slice / phase / WIP / “for now” / “not yet” / “until proven” / “shipped but…”
+- Feature readiness or delivery status (“no colour yet”, “filled by Drew”, “reports in Slack”)
+- References to private Drew behaviour (Slack triage, scoring engines, agent internals)
+- Pointers to repo internals (`macros.conf`, PR notes, “see commented example”)
+- Debates about colour, scoring ownership, or unfinished layers
+
+Page / panel **description** fields: one short product sentence, or empty. Do not narrate roadmap, capacity-deep-link design, or implementation status there — put operator guidance in the panel body only when it helps the user act.
+
+## Allowed
+
+- Clear operator help in panel bodies: what the panel shows, how to open MC/CMC, filter meaning
+- Conf **comments** that explain how to enable or override a shipped feature (keep short; no roadmap)
+- Docs outside the app package (`README.md`, `AGENTS.md`, `lab/`, `.cursor/`)
+
+## When editing
+
+If you find planning prose in `drew_health/` UI strings, rewrite to customer language or delete it. Prefer empty description over meta commentary. After changing views under a running lab, reload/restart Splunk so Web does not keep a cached definition.

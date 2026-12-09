@@ -1,10 +1,10 @@
 <dashboard version="2" theme="light">
   <label>Search Reliability</label>
-  <description>Headline search and alert reliability KPIs from drew_hc_search_kpis. Standalone in Splunk; colour and status scoring stay with Drew for this slice.</description>
+  <description>Search and alert reliability KPIs.</description>
   <definition><![CDATA[
 {
   "title": "Search Reliability",
-  "description": "Headline search and alert reliability KPIs. No colour in this slice — Drew reports status in Slack. Colour lookups are shipped but not applied yet (see macros.conf for the commented layering example). For capacity and concurrency use Monitoring Console Scheduler Activity, not a duplicate here.",
+  "description": "Search and alert reliability KPIs.",
   "inputs": {
     "input_global_trp": {
       "type": "input.timerange",
@@ -118,6 +118,18 @@
         "extend": "ds_kpis",
         "query": "| search metric=\"p95_dispatch_latency_sec\" | fields value"
       }
+    },
+    "ds_mc_link": {
+      "type": "ds.search",
+      "name": "Detect monitoring console",
+      "options": {
+        "query": "| `drew_hc_monitoring_console_link`",
+        "enableSmartSources": true,
+        "queryParameters": {
+          "earliest": "-1m",
+          "latest": "now"
+        }
+      }
     }
   },
   "visualizations": {
@@ -187,8 +199,8 @@
     },
     "viz_kpi_table": {
       "type": "splunk.table",
-      "title": "All KPIs (drew_hc_search_kpis)",
-      "description": "Plain rows — no colour in this slice. status and score are filled by Drew.",
+      "title": "All KPIs",
+      "description": "",
       "dataSources": {
         "primary": "ds_kpis"
       },
@@ -199,8 +211,11 @@
     },
     "viz_mc_link": {
       "type": "splunk.markdown",
+      "dataSources": {
+        "primary": "ds_mc_link"
+      },
       "options": {
-        "markdown": "## Capacity and concurrency\n\nThis dashboard does not duplicate scheduler concurrency or capacity charts.\nOpen **Monitoring Console → Search → Scheduler Activity** (instance view):\n\n[/app/splunk_monitoring_console/scheduler_activity_instance](/app/splunk_monitoring_console/scheduler_activity_instance)\n\nOn Splunk Cloud, use **Cloud Monitoring Console → Search → Scheduler Activity** instead."
+        "markdown": "## Capacity and concurrency\n\nThis dashboard does not duplicate scheduler concurrency or capacity charts.\n\nOpen **$Detect monitoring console:result.console_name$ → Search → Scheduler Activity**:\n\n[$Detect monitoring console:result.link_path$]($Detect monitoring console:result.link_path$)"
       }
     }
   },

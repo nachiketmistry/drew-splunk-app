@@ -23,3 +23,7 @@ alwaysApply: false
 
 - `drew_status` is fail-open, **disabled by default** (`drew_status.conf`). No hardcoded endpoint; token from `storage/passwords` when enabled.
 - Do not wire colour into dashboards until proven. Outbound calls affect Splunk Cloud AppInspect.
+
+## Product copy
+
+- Dashboard labels/descriptions and saved-search `description=` are customer-facing. No slice/WIP/roadmap/Slack-agent meta. See `product-copy.mdc`.

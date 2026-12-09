@@ -12,6 +12,7 @@ This is the **open-source Splunk half** of Drew. Drew’s agent (triage, scoring
 - Agent / AI / LLM orchestration code
 - Scoring engines, knowledge graphs, Slack bots
 - Secrets, MCP tokens, hardcoded Drew API endpoints
+- Internal planning / slice notes in customer-visible `drew_health/` copy (see `product-copy.mdc`)
 
 ## Layout (do not invent a new one)
 
