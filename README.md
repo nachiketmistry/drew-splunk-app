@@ -62,11 +62,12 @@ Versioned installs for reference live on **[GitHub Releases](https://github.com/
 
 ## Run the lab
 
-You need Docker and a free [Splunkbase](https://splunkbase.splunk.com) account. The Splunk MCP Server app is downloaded from Splunkbase at setup time with your credentials; it is not bundled here.
+You need Docker. The Splunk MCP Server app is **not** bundled and is **not** downloaded by Compose — copy your Splunkbase download into `lab/vendor/` once.
 
 ```sh
+cp /path/to/mcp-server.tgz lab/vendor/splunk-mcp-server.tgz
 cd lab
-cp .env.example .env      # fill in SPLUNK_PASSWORD, SPLUNKBASE_USERNAME, SPLUNKBASE_PASSWORD, DREW_RO_PASSWORD
+cp .env.example .env      # set SPLUNK_PASSWORD and DREW_RO_PASSWORD
 docker compose up -d
 ./scripts/bootstrap.sh    # creates the drew_ro *user* (role ships in the app), then prints MCP token next steps
 ```

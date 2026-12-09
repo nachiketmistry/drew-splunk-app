@@ -18,7 +18,7 @@ This is the **open-source Splunk half** of Drew. Drew’s agent (triage, scoring
 | Path | Purpose |
 |---|---|
 | `drew_health/` | Splunk app customers install (searches, dashboards, `authorize.conf` / `drew_ro`, lookups) |
-| `lab/` | Local Splunk IaC (Compose, bootstrap) — **outside** the app package |
+| `lab/` | Local Splunk IaC (Compose, bootstrap, vendored MCP `.tgz`) — **outside** the app package |}
 | `mcp/` | MCP Server guardrail examples only |
 | `tools/`, `pyproject.toml` | Root uv tooling (test, lint, package, AppInspect, publish) — **not** shipped in the app |
 | `tests/` | Offline unit tests |

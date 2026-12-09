@@ -44,7 +44,7 @@ uv run python -m tools.package
 uv run python -m tools.publish --draft
 ```
 
-Lab: `lab/.env` from `.env.example` → `docker compose up -d` → `./scripts/bootstrap.sh` (creates `drew_ro` **user**; role comes from the app).
+Lab: copy MCP Server `.tgz` into `lab/vendor/splunk-mcp-server.tgz` (gitignored) → `lab/.env` from `.env.example` → `docker compose up -d` → `./scripts/bootstrap.sh` (creates `drew_ro` **user**; role comes from the app). No Splunkbase credentials in Compose.
 
 ## Commits and PRs
 
