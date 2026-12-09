@@ -11,7 +11,7 @@
       "title": "Time range",
       "options": {
         "token": "global_time",
-        "defaultValue": "-24h,now"
+        "defaultValue": "-24h@h,now"
       }
     },
     "input_app": {
@@ -48,7 +48,7 @@
       "type": "ds.search",
       "name": "Search reliability KPIs",
       "options": {
-        "query": "| `drew_hc_search_kpis_search($global_time.earliest$, $global_time.latest$, $tok_app$, $tok_owner$)`",
+        "query": "| `drew_hc_search_kpis_search(\"$global_time.earliest$\", \"$global_time.latest$\", \"$tok_app$\", \"$tok_owner$\")`",
         "queryParameters": {
           "earliest": "$global_time.earliest$",
           "latest": "$global_time.latest$"
@@ -205,67 +205,79 @@
     }
   },
   "layout": {
+    "options": {
+      "showTitleAndDescription": true
+    },
     "tabs": {
       "items": [
         {
           "layoutId": "layout_main",
           "label": "Search Reliability"
         }
-      ]
+      ],
+      "options": {
+        "showTabBar": false
+      }
     },
     "layoutDefinitions": {
       "layout_main": {
         "type": "grid",
+        "options": {
+          "width": 1200,
+          "height": 980,
+          "display": "auto",
+          "gutterSize": 8
+        },
         "structure": [
           {
             "item": "viz_scheduled_runs",
             "type": "block",
-            "position": {"x": 0, "y": 0, "w": 3, "h": 2}
+            "position": {"x": 0, "y": 0, "w": 300, "h": 160}
           },
           {
             "item": "viz_success_ratio",
             "type": "block",
-            "position": {"x": 3, "y": 0, "w": 3, "h": 2}
+            "position": {"x": 300, "y": 0, "w": 300, "h": 160}
           },
           {
             "item": "viz_skip_high",
             "type": "block",
-            "position": {"x": 6, "y": 0, "w": 3, "h": 2}
+            "position": {"x": 600, "y": 0, "w": 300, "h": 160}
           },
           {
             "item": "viz_skip_default",
             "type": "block",
-            "position": {"x": 9, "y": 0, "w": 3, "h": 2}
+            "position": {"x": 900, "y": 0, "w": 300, "h": 160}
           },
           {
             "item": "viz_not_running",
             "type": "block",
-            "position": {"x": 0, "y": 2, "w": 3, "h": 2}
+            "position": {"x": 0, "y": 160, "w": 300, "h": 160}
           },
           {
             "item": "viz_failing",
             "type": "block",
-            "position": {"x": 3, "y": 2, "w": 3, "h": 2}
+            "position": {"x": 300, "y": 160, "w": 300, "h": 160}
           },
           {
             "item": "viz_alert_failing",
             "type": "block",
-            "position": {"x": 6, "y": 2, "w": 3, "h": 2}
+            "position": {"x": 600, "y": 160, "w": 300, "h": 160}
           },
           {
             "item": "viz_p95",
             "type": "block",
-            "position": {"x": 9, "y": 2, "w": 3, "h": 2}
+            "position": {"x": 900, "y": 160, "w": 300, "h": 160}
           },
           {
             "item": "viz_kpi_table",
             "type": "block",
-            "position": {"x": 0, "y": 4, "w": 12, "h": 5}
+            "position": {"x": 0, "y": 320, "w": 1200, "h": 420}
           },
           {
             "item": "viz_mc_link",
             "type": "block",
-            "position": {"x": 0, "y": 9, "w": 12, "h": 3}
+            "position": {"x": 0, "y": 740, "w": 1200, "h": 220}
           }
         ]
       }
