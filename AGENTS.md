@@ -27,11 +27,13 @@ Do **not** invent a parallel layout. Do **not** put IaC or release tarballs insi
 ## Hard rules
 
 - No secrets, MCP tokens, or hardcoded Drew API endpoints in the repo.
+- **Never ship internal discussions or planning in the product.** Customer-visible strings in `drew_health/` (dashboards, nav, `app.conf`, saved-search descriptions) must not mention slices, WIP, Slack/agent internals, or repo pointers like `macros.conf`. Conf comments may document how to enable a feature; they must not read like a roadmap.
 - `drew_hc_*` searches: no `collect`, `outputlookup`, `sendemail`, `savedsearch`, `loadjob`, `delete`; not scheduled by default.
 - KPI column order: `metric, value, trend, status, score, max_score, measured_at, object, fixable`.
 - `drew_ro` ships in `drew_health/default/authorize.conf` (role with the app).
-- `drew_status` lookup: fail-open, disabled by default; colour not on dashboards until proven.
-- Versioned releases → **GitHub Releases** via `tools.publish`, not a `releases/` tree in git.
+- `drew_status` lookup: fail-open, disabled by default; do not wire colour into dashboards until proven (keep that constraint in agent/docs, not in UI copy).
+- **GitHub `main` is the source of truth.** Never release uncommitted work or a dirty tree. Package/publish only from the tip of `origin/main` (prefer Actions → **Release**). Local `make publish` refuses unless you are on a clean `main` matching `origin/main`.
+- Versioned releases → **GitHub Releases** (workflow or guarded `tools.publish`), not a `releases/` tree in git. Notes come from Conventional Commits since the last `v*` tag.
 
 ## Commands
 
@@ -41,7 +43,7 @@ Prefer **Make** from the repo root (`make help`):
 make sync hooks    # once per clone
 make check         # lint + tests
 make package
-make publish       # draft GitHub Release
+make publish       # only from clean origin/main tip; prefer Actions → Release
 make lab-env       # create lab/.env — set passwords
 make lab           # up + drew_ro user + Cursor MCP wiring
 make lab-mcp       # re-mint token / refresh .cursor/mcp.json

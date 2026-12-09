@@ -41,7 +41,7 @@ appinspect: ## Run Splunk AppInspect (uv cert group)
 	$(UV) sync --group cert
 	$(UV) run --group cert python -m tools.appinspect
 
-publish: package ## Create draft GitHub Release from dist/ + conventional notes
+publish: package ## Draft GitHub Release from clean origin/main (prefer Actions → Release)
 	$(UV) run python -m tools.publish --draft
 
 lab-env: ## Create lab/.env from example if missing

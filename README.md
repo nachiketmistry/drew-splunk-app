@@ -38,8 +38,10 @@ make sync hooks    # once per clone
 make check         # lint + tests
 make package       # → dist/drew_health-<version>.tgz
 make appinspect    # optional Splunk AppInspect
-make publish       # draft GitHub Release + notes from commits
+make publish       # only from clean origin/main; prefer Actions → Release
 ```
+
+CI on every PR/`main` push runs lint, tests, and package. Releases are a separate Action.
 
 ### Conventional Commits
 
@@ -54,7 +56,8 @@ ci: enforce conventional commits in CI
 - Local: `.githooks/commit-msg` (enable with `make hooks`)
 - CI: PR titles are validated; pushes to `main` validate each commit subject
 - Prefer **squash merge** with a conventional PR title so `main` stays a clean changelog
-- `make publish` builds GitHub Release notes from `feat` / `fix` / … since the last `v*` tag
+- **GitHub `main` is the source of truth** — never release uncommitted work
+- Ship via **Actions → Release** (checks out `main`, packages, creates a GitHub Release; notes from Conventional Commits since the last `v*` tag). Draft first is the default.
 
 Versioned installs for reference live on **[GitHub Releases](https://github.com/nachiketmistry/drew-splunk-app/releases)** (`vX.Y.Z` + `.tgz`), not in the tree.
 

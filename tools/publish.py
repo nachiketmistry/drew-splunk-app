@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """
-Publish a versioned GitHub Release.
+Publish a versioned GitHub Release from GitHub main only.
 
 Builds dist/<app>-<version>.tgz if needed, then `gh release create` with that
 artifact and notes generated from Conventional Commits since the last v* tag.
+
+Never release uncommitted work. GitHub `main` is the source of truth — prefer
+the Release workflow (Actions → Release) over local `make publish`.
+
 Artifacts are not committed to git — GitHub Releases is the store.
 Splunkbase upload remains a separate portal step.
 """
@@ -19,6 +23,7 @@ from pathlib import Path
 
 from tools.app_version import ROOT, read_app_meta, release_basename
 from tools.conventional import release_notes_since_last_tag
+from tools.git_release import assert_release_ready
 from tools.package import package
 
 DIST = ROOT / "dist"
@@ -36,7 +41,15 @@ def main() -> int:
         type=Path,
         help="use this markdown file instead of auto-generated notes",
     )
+    parser.add_argument(
+        "--skip-git-guard",
+        action="store_true",
+        help=argparse.SUPPRESS,  # emergency only; not for normal use
+    )
     args = parser.parse_args()
+
+    if not args.skip_git_guard:
+        assert_release_ready()
 
     package_id, version = read_app_meta()
     tag = f"v{version}"
@@ -82,6 +95,8 @@ def main() -> int:
             f"{package_id} {version}",
             "--notes-file",
             notes_path,
+            "--target",
+            "main",
         ]
         if args.draft:
             cmd.append("--draft")

@@ -30,5 +30,9 @@ ci: enforce conventional commits
 make help | check | package | publish | lab | lab-down | hooks
 ```
 
+- **GitHub `main` is the source of truth.** Never release uncommitted / dirty-tree work.
+- CI (`ci.yml`) builds: lint, test, package artifact.
+- Releases: Actions → **Release** (`release.yml`) on `workflow_dispatch` — always checks out `main`, packages, creates a GitHub Release with Conventional Commit notes since the last `v*` tag. Prefer draft first.
+- Local `make publish` / `tools.publish` refuse unless the tree is clean, branch is `main`, and `HEAD == origin/main`.
 - Store versioned artifacts on **GitHub Releases**, not in the git tree.
 - Version comes from `drew_health/default/app.conf` (`launcher.version` / `package.id`).

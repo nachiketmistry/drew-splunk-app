@@ -10,18 +10,27 @@ permissions:
   pull-requests: read
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - name: Sync and test
+      - name: Sync, lint, test, package
         run: |
           uv sync
           uv run ruff check drew_health/bin tests tools
           uv run pytest
+          uv run python -m tools.package
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drew_health-package
+          path: |
+            dist/*.tgz
+            dist/*.sha256
+          if-no-files-found: error
 
   conventional-commits:
     runs-on: ubuntu-latest
