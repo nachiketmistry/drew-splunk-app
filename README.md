@@ -64,13 +64,15 @@ You need Docker. The Splunk MCP Server app is **not** bundled — copy your Splu
 
 ```sh
 make lab-env          # creates lab/.env — set SPLUNK_PASSWORD and DREW_RO_PASSWORD
-make lab              # compose up + bootstrap drew_ro user
-# or: make lab-up && make lab-bootstrap
+make lab              # compose up + drew_ro user + Cursor MCP wiring
+make lab-mcp          # re-mint token / refresh .cursor/mcp.json only
 make lab-logs         # follow startup
 make lab-down         # stop
 ```
 
 Splunk Web: http://localhost:8001, management port: https://localhost:8089 (both bound to localhost only).
+
+`make lab-mcp` mints a `drew_ro` MCP token and writes gitignored `.cursor/mcp.json` for `https://localhost:8089/services/mcp`. Reload MCP servers in Cursor afterward.
 
 ## Status
 
