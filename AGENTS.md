@@ -43,12 +43,15 @@ make check         # lint + tests
 make package
 make publish       # draft GitHub Release
 make lab-env       # create lab/.env — set passwords
-make lab           # up + bootstrap drew_ro user
+make lab           # up + drew_ro user + Cursor MCP wiring
+make lab-mcp       # re-mint token / refresh .cursor/mcp.json
 make lab-logs
 make lab-down
 ```
 
 Lab: MCP `.tgz` in `lab/vendor/` (gitignored; default `splunk-mcp-server_220.tgz`). No Splunkbase credentials in Compose. Keep `SPLUNK_IMAGE` pinned (default `splunk/splunk:10.6.2`). Never use `:latest`.
+
+After `make lab-mcp`, Cursor loads `drew-health-lab` from gitignored `.cursor/mcp.json` → `https://localhost:8089/services/mcp` as `drew_ro`. Do not commit tokens.
 
 ## Commits and PRs
 

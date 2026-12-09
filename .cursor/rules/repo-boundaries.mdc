@@ -27,4 +27,5 @@ This is the **open-source Splunk half** of Drew. Drew’s agent (triage, scoring
 ## Product split
 
 1. **Install `drew_health`** → dashboards + `drew_ro` role (standalone value).
-2. **Connect Drew** (optional) → MCP as `drew_ro`, run only `drew_hc_*` searches.
+2. **Connect Drew / Cursor** (optional) → MCP as `drew_ro`, run only `drew_hc_*` searches.
+3. Lab agent wiring: `make lab-mcp` writes gitignored `.cursor/mcp.json` + `lab/.mcp-token`.

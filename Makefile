@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help sync hooks test lint check package appinspect publish \
-	lab-env lab-up lab-down lab-logs lab-bootstrap lab-ps lab-shell lab \
+	lab-env lab-up lab-down lab-logs lab-bootstrap lab-mcp lab-ps lab-shell lab \
 	clean
 
 UV ?= uv
@@ -69,10 +69,15 @@ lab-bootstrap: ## Create drew_ro user once Splunk is up
 	@test -f lab/.env || (echo "Run make lab-env first" >&2; exit 1)
 	./lab/scripts/bootstrap.sh
 
+lab-mcp: ## Configure MCP guardrails, mint drew_ro token, write .cursor/mcp.json
+	@test -f lab/.env || (echo "Run make lab-env first" >&2; exit 1)
+	chmod +x lab/scripts/setup_mcp.sh
+	./lab/scripts/setup_mcp.sh
+
 lab-shell: ## Shell into the Splunk container
 	$(COMPOSE) exec splunk bash
 
-lab: lab-up lab-bootstrap ## Bring up lab and bootstrap drew_ro
+lab: lab-up lab-bootstrap lab-mcp ## Bring up lab, drew_ro user, and Cursor MCP wiring
 
 clean: ## Remove local build artifacts
 	rm -rf dist .pytest_cache .ruff_cache

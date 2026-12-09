@@ -1,6 +1,8 @@
 .env
 *.token
 lab/.env
+lab/.mcp-token
+.cursor/mcp.json
 __pycache__/
 *.py[cod]
 .pytest_cache/

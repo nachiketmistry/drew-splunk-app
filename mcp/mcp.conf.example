@@ -1,5 +1,8 @@
-# Guardrails Drew is designed around (from lab testing on MCP Server 2.1.0).
+# Guardrails for lab / Drew MCP usage (tested against MCP Server 2.2.x).
+# Copied into Splunk_MCP_Server/local/mcp.conf by lab/scripts/setup_mcp.sh
 [server]
 default_row_limit = 100
 max_row_limit = 1000
 timeout = 60
+# Lab uses Splunk's self-signed mgmt cert; MCP server calling splunkd locally.
+ssl_verify = false
