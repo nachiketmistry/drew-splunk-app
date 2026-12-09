@@ -6,7 +6,7 @@ This repo holds everything that lives *inside* Splunk, plus a local lab to build
 
 | Part | Where | What it is |
 |---|---|---|
-| Splunk app | `drew_health/` | Health dashboards and the saved searches behind them (`drew_hc_*`). Knowledge objects only: no outbound calls, no modular inputs. |
+| Splunk app | `drew_health/` | Health dashboards and the saved searches behind them (`drew_hc_*`). No modular inputs. The optional `drew_status` lookup can call Drew for live thresholds but ships **disabled** and fails open. |
 | Read-only role | `roles/` | The `drew_ro` role Drew uses. Read-only by design: no write, no `collect`, no `outputlookup`. |
 | MCP Server config | `mcp/` | Settings for the Splunk MCP Server app so Drew can run named searches with bounded rows and timeouts. |
 | Lab | `lab/` | Docker Compose for a local Splunk with the MCP Server app and a bootstrapped `drew_ro` user. |
@@ -41,7 +41,7 @@ Splunk Web: http://localhost:8001, management port: https://localhost:8089 (both
 
 ## Status
 
-Early scaffold. The first area being built is search and alert reliability (skipped, failing and silently blind scheduled searches).
+Slice 1 of search reliability is in progress: on-demand `drew_hc_search_kpis`, a standalone Search Reliability dashboard, and a disabled fail-open `drew_status` lookup for future colour.
 
 ## License
 

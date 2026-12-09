@@ -1,0 +1,3 @@
+metric,warn,crit
+skip_ratio_high_priority,0.05,0.10
+skip_ratio_default_priority,0.10,0.20

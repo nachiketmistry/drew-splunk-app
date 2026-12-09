@@ -1,0 +1,284 @@
+<dashboard version="2" theme="light">
+  <label>Search Reliability</label>
+  <description>Headline search and alert reliability KPIs from drew_hc_search_kpis. Standalone in Splunk; colour and status scoring stay with Drew for this slice.</description>
+  <definition><![CDATA[
+{
+  "title": "Search Reliability",
+  "description": "Headline search and alert reliability KPIs. No colour in this slice — Drew reports status in Slack. Colour lookups are shipped but not applied yet (see macros.conf for the commented layering example). For capacity and concurrency use Monitoring Console Scheduler Activity, not a duplicate here.",
+  "inputs": {
+    "input_global_trp": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h,now"
+      }
+    },
+    "input_app": {
+      "type": "input.text",
+      "title": "App",
+      "options": {
+        "token": "tok_app",
+        "defaultValue": "*"
+      }
+    },
+    "input_owner": {
+      "type": "input.text",
+      "title": "Owner",
+      "options": {
+        "token": "tok_owner",
+        "defaultValue": "*"
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          }
+        }
+      }
+    }
+  },
+  "dataSources": {
+    "ds_kpis": {
+      "type": "ds.search",
+      "name": "Search reliability KPIs",
+      "options": {
+        "query": "| `drew_hc_search_kpis_search($global_time.earliest$, $global_time.latest$, $tok_app$, $tok_owner$)`",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_scheduled_runs": {
+      "type": "ds.chain",
+      "name": "Scheduled runs",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"scheduled_runs\" | fields value"
+      }
+    },
+    "ds_success_ratio": {
+      "type": "ds.chain",
+      "name": "Success ratio",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"success_ratio\" | fields value"
+      }
+    },
+    "ds_skip_high": {
+      "type": "ds.chain",
+      "name": "Skip ratio (high priority)",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"skip_ratio_high_priority\" | fields value"
+      }
+    },
+    "ds_skip_default": {
+      "type": "ds.chain",
+      "name": "Skip ratio (default priority)",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"skip_ratio_default_priority\" | fields value"
+      }
+    },
+    "ds_not_running": {
+      "type": "ds.chain",
+      "name": "Searches not running",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"searches_not_running\" | fields value"
+      }
+    },
+    "ds_failing": {
+      "type": "ds.chain",
+      "name": "Searches failing",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"searches_failing\" | fields value"
+      }
+    },
+    "ds_alert_failing": {
+      "type": "ds.chain",
+      "name": "Alert actions failing",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"alert_actions_failing\" | fields value"
+      }
+    },
+    "ds_p95": {
+      "type": "ds.chain",
+      "name": "P95 dispatch latency",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"p95_dispatch_latency_sec\" | fields value"
+      }
+    }
+  },
+  "visualizations": {
+    "viz_scheduled_runs": {
+      "type": "splunk.singlevalue",
+      "title": "Scheduled runs",
+      "dataSources": {
+        "primary": "ds_scheduled_runs"
+      },
+      "options": {}
+    },
+    "viz_success_ratio": {
+      "type": "splunk.singlevalue",
+      "title": "Success ratio",
+      "dataSources": {
+        "primary": "ds_success_ratio"
+      },
+      "options": {}
+    },
+    "viz_skip_high": {
+      "type": "splunk.singlevalue",
+      "title": "Skip ratio (high priority)",
+      "dataSources": {
+        "primary": "ds_skip_high"
+      },
+      "options": {}
+    },
+    "viz_skip_default": {
+      "type": "splunk.singlevalue",
+      "title": "Skip ratio (default)",
+      "dataSources": {
+        "primary": "ds_skip_default"
+      },
+      "options": {}
+    },
+    "viz_not_running": {
+      "type": "splunk.singlevalue",
+      "title": "Searches not running",
+      "dataSources": {
+        "primary": "ds_not_running"
+      },
+      "options": {}
+    },
+    "viz_failing": {
+      "type": "splunk.singlevalue",
+      "title": "Searches failing",
+      "dataSources": {
+        "primary": "ds_failing"
+      },
+      "options": {}
+    },
+    "viz_alert_failing": {
+      "type": "splunk.singlevalue",
+      "title": "Alert actions failing",
+      "dataSources": {
+        "primary": "ds_alert_failing"
+      },
+      "options": {}
+    },
+    "viz_p95": {
+      "type": "splunk.singlevalue",
+      "title": "P95 dispatch latency (s)",
+      "dataSources": {
+        "primary": "ds_p95"
+      },
+      "options": {}
+    },
+    "viz_kpi_table": {
+      "type": "splunk.table",
+      "title": "All KPIs (drew_hc_search_kpis)",
+      "description": "Plain rows — no colour in this slice. status and score are filled by Drew.",
+      "dataSources": {
+        "primary": "ds_kpis"
+      },
+      "options": {
+        "count": 50,
+        "showRowNumbers": false
+      }
+    },
+    "viz_mc_link": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "## Capacity and concurrency\n\nThis dashboard does not duplicate scheduler concurrency or capacity charts.\nOpen **Monitoring Console → Search → Scheduler Activity** (instance view):\n\n[/app/splunk_monitoring_console/scheduler_activity_instance](/app/splunk_monitoring_console/scheduler_activity_instance)\n\nOn Splunk Cloud, use **Cloud Monitoring Console → Search → Scheduler Activity** instead."
+      }
+    }
+  },
+  "layout": {
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_main",
+          "label": "Search Reliability"
+        }
+      ]
+    },
+    "layoutDefinitions": {
+      "layout_main": {
+        "type": "grid",
+        "structure": [
+          {
+            "item": "viz_scheduled_runs",
+            "type": "block",
+            "position": {"x": 0, "y": 0, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_success_ratio",
+            "type": "block",
+            "position": {"x": 3, "y": 0, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_skip_high",
+            "type": "block",
+            "position": {"x": 6, "y": 0, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_skip_default",
+            "type": "block",
+            "position": {"x": 9, "y": 0, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_not_running",
+            "type": "block",
+            "position": {"x": 0, "y": 2, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_failing",
+            "type": "block",
+            "position": {"x": 3, "y": 2, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_alert_failing",
+            "type": "block",
+            "position": {"x": 6, "y": 2, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_p95",
+            "type": "block",
+            "position": {"x": 9, "y": 2, "w": 3, "h": 2}
+          },
+          {
+            "item": "viz_kpi_table",
+            "type": "block",
+            "position": {"x": 0, "y": 4, "w": 12, "h": 5}
+          },
+          {
+            "item": "viz_mc_link",
+            "type": "block",
+            "position": {"x": 0, "y": 9, "w": 12, "h": 3}
+          }
+        ]
+      }
+    },
+    "globalInputs": [
+      "input_global_trp",
+      "input_app",
+      "input_owner"
+    ]
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[
+{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}
+]]></meta>
+</dashboard>

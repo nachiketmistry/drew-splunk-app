@@ -2,3 +2,23 @@
 []
 access = read : [ admin, drew_ro ], write : [ admin ]
 export = none
+
+[views/drew_health_search_reliability]
+access = read : [ admin, drew_ro ], write : [ admin ]
+export = none
+
+[savedsearches/drew_hc_search_kpis]
+access = read : [ admin, drew_ro ], write : [ admin ]
+export = none
+
+[transforms/drew_status]
+access = read : [ admin, drew_ro ], write : [ admin ]
+export = none
+
+[transforms/drew_status_default]
+access = read : [ admin, drew_ro ], write : [ admin ]
+export = none
+
+[lookups]
+access = read : [ admin, drew_ro ], write : [ admin ]
+export = none
