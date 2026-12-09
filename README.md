@@ -62,12 +62,12 @@ Versioned installs for reference live on **[GitHub Releases](https://github.com/
 
 ## Run the lab
 
-You need Docker. The Splunk MCP Server app is **not** bundled and is **not** downloaded by Compose — copy your Splunkbase download into `lab/vendor/` once. The lab pins **Splunk 9.4.18** by default (`SPLUNK_IMAGE` in `.env`; MCP requires 9.3+ — see `lab/README.md`).
+You need Docker. The Splunk MCP Server app is **not** bundled and is **not** downloaded by Compose — copy your Splunkbase download into `lab/vendor/` once. The lab pins **Splunk 10.6.2** by default (`SPLUNK_IMAGE` in `.env`; MCP-forward line — see `lab/README.md`).
 
 ```sh
-cp /path/to/mcp-server.tgz lab/vendor/splunk-mcp-server.tgz
+# e.g. lab/vendor/splunk-mcp-server_220.tgz  (MCP Server 2.2.0)
 cd lab
-cp .env.example .env      # set SPLUNK_PASSWORD and DREW_RO_PASSWORD; keep SPLUNK_IMAGE pinned
+cp .env.example .env      # set SPLUNK_PASSWORD and DREW_RO_PASSWORD; keep SPLUNK_IMAGE=10.6.2
 docker compose up -d
 ./scripts/bootstrap.sh    # creates the drew_ro *user* (role ships in the app), then prints MCP token next steps
 ```
