@@ -5,12 +5,17 @@
 # Splunk version: pin via SPLUNK_IMAGE in .env (default below).
 # Lab targets 10.6.x (MCP-forward; Cloud 10.6+ ships MCP preinstalled). Enterprise still
 # needs the vendored MCP .tgz. Do not use :latest.
+#
+# Project name shows in Docker Desktop (was "lab" from the folder name).
+name: drew-health-lab
+
 services:
   splunk:
     image: ${SPLUNK_IMAGE:-splunk/splunk:10.6.2}
     # Official images are linux/amd64; required on Apple Silicon.
     platform: linux/amd64
-    container_name: drew-lab-splunk
+    container_name: drew-health-splunk
+    hostname: drew-health-splunk
     environment:
       SPLUNK_START_ARGS: --accept-license
       SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
