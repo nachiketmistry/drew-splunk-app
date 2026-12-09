@@ -6,25 +6,41 @@ This repo holds everything that lives *inside* Splunk, plus a local lab to build
 
 | Part | Where | What it is |
 |---|---|---|
-| Splunk app | `drew_health/` | Health dashboards and the saved searches behind them (`drew_hc_*`). No modular inputs. The optional `drew_status` lookup can call Drew for live thresholds but ships **disabled** and fails open. |
-| Read-only role | `roles/` | The `drew_ro` role Drew uses. Read-only by design: no write, no `collect`, no `outputlookup`. |
+| Splunk app | `drew_health/` | Health dashboards, `drew_hc_*` searches, and the `drew_ro` role (`default/authorize.conf`). Standalone value on install; connect Drew for more. The optional `drew_status` lookup can call Drew for live thresholds but ships **disabled** and fails open. |
 | MCP Server config | `mcp/` | Settings for the Splunk MCP Server app so Drew can run named searches with bounded rows and timeouts. |
 | Lab | `lab/` | Docker Compose for a local Splunk with the MCP Server app and a bootstrapped `drew_ro` user. |
+| Tooling | `pyproject.toml`, `tools/` | uv-managed root tooling: tests, lint, package, AppInspect, GitHub Release publish. Not shipped inside the app. |
 
 ```
 drew_health/          Splunk app package (id: drew_health)
-  default/            app.conf, savedsearches.conf, macros.conf, views
+  default/            app.conf, authorize.conf (drew_ro), savedsearches, macros, views
   lookups/            lookup CSVs shipped with the app
   bin/                lookup command scripts
   metadata/           default.meta (permissions)
-roles/                drew_ro role definition (authorize.conf)
 mcp/                  MCP Server configuration
 lab/                  docker-compose.yml, .env.example, bootstrap scripts
+tools/                package / appinspect / publish helpers
+tests/                offline unit tests
+dist/                 local build output (gitignored)
 ```
 
 ## How Drew uses this app
 
-Drew connects to Splunk through the official Splunk MCP Server, signed in as `drew_ro`. It runs only saved searches named `drew_hc_*` in the `drew_health` app and reads the compact result tables they return. The same searches power the dashboards in Splunk Web, so the admin sees the same numbers Drew talks about. Drew never writes to Splunk. Any change it proposes needs the admin's approval.
+Install `drew_health` and you get dashboards plus the `drew_ro` role. Connect Drew (optional) through the official Splunk MCP Server, signed in as a user with `drew_ro`. Drew runs only saved searches named `drew_hc_*` and reads the compact result tables they return — the same numbers the admin sees in Splunk Web. Drew never writes to Splunk. Any change it proposes needs the admin's approval.
+
+## Dev tooling
+
+```sh
+uv sync
+uv run pytest
+uv run ruff check drew_health/bin tests tools
+uv run python -m tools.package          # → dist/drew_health-<version>.tgz
+uv sync --group cert                    # optional AppInspect
+uv run --group cert python -m tools.appinspect
+uv run python -m tools.publish --draft  # GitHub Release (gh); not committed to git
+```
+
+Versioned installs for reference live on **[GitHub Releases](https://github.com/nachiketmistry/drew-splunk-app/releases)** (`vX.Y.Z` + `.tgz`), not in the tree.
 
 ## Run the lab
 
@@ -34,7 +50,7 @@ You need Docker and a free [Splunkbase](https://splunkbase.splunk.com) account. 
 cd lab
 cp .env.example .env      # fill in SPLUNK_PASSWORD, SPLUNKBASE_USERNAME, SPLUNKBASE_PASSWORD, DREW_RO_PASSWORD
 docker compose up -d
-./scripts/bootstrap.sh    # creates the drew_ro role and user, then prints next steps for an MCP token
+./scripts/bootstrap.sh    # creates the drew_ro *user* (role ships in the app), then prints MCP token next steps
 ```
 
 Splunk Web: http://localhost:8001, management port: https://localhost:8089 (both bound to localhost only).

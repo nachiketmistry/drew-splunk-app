@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Offline unit tests for drew_status_lookup.py — fail-open behaviour."""
 
-from __future__ import print_function
 
 import csv
 import io

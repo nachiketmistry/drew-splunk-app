@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Guard: drew_hc_* saved searches must not use write / job-chaining commands."""
 
-from __future__ import print_function
 
 import os
 import re
@@ -29,7 +28,7 @@ def _search_bodies():
     for path in (SAVEDSEARCHES, MACROS):
         if not os.path.isfile(path):
             continue
-        with open(path, "r") as fh:
+        with open(path) as fh:
             text = fh.read()
         # Flatten line continuations for simple scanning
         flat = text.replace("\\\n", " ")
@@ -53,7 +52,7 @@ class SavedSearchNoWriteTests(unittest.TestCase):
                 )
                 self.assertIsNone(
                     pattern.search(lower),
-                    "forbidden command '%s' found in: %s" % (cmd, body[:120]),
+                    f"forbidden command '{cmd}' found in: {body[:120]}",
                 )
 
 

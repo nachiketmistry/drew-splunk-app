@@ -15,8 +15,8 @@ services:
       - "127.0.0.1:8001:8000"
       - "127.0.0.1:8089:8089"
     volumes:
+      # App includes authorize.conf (role_drew_ro). No separate roles/ mount.
       - ../drew_health:/opt/splunk/etc/apps/drew_health
-      - ../roles/authorize.conf:/opt/splunk/etc/system/local/authorize.conf:ro
       - splunk-var:/opt/splunk/var
 volumes:
   splunk-var:

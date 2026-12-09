@@ -11,18 +11,16 @@ Configured via drew_status.conf (default/ + local/). Token is read from Splunk
 storage/passwords when enabled — never from this repo.
 """
 
-from __future__ import print_function
 
 import csv
 import json
 import os
 import sys
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
-try:
-    from urllib.request import Request, urlopen
-    from urllib.error import URLError, HTTPError
-except ImportError:  # pragma: no cover - py2 fallback for ancient Splunk
-    from urllib2 import Request, urlopen, URLError, HTTPError  # type: ignore
+# Re-exported for tests and callers that simulate transport failures.
+__all__ = ("URLError", "lookup", "run_lookup", "main")
 
 APP_NAME = "drew_health"
 CONF_BASENAME = "drew_status"
@@ -56,7 +54,7 @@ def _parse_conf(path):
         return data
     stanza = None
     try:
-        with open(path, "r") as fh:
+        with open(path) as fh:
             for raw in fh:
                 line = raw.split("#", 1)[0].strip()
                 if not line:
@@ -146,7 +144,7 @@ def read_api_token(cfg, session_key=None):
 def fetch_status_map(endpoint, token, metrics, timeout):
     """
     Call Drew's status API. Expected JSON:
-      {"metrics": {"skip_ratio_high_priority": {"status": "green", "warn": "0.05", "crit": "0.10"}, ...}}
+      {"metrics": {"<metric>": {"status": "...", "warn": "...", "crit": "..."}, ...}}
     or a list of {metric, status, warn, crit}.
     Raises on transport/HTTP/JSON errors (caller fails open).
     """
