@@ -4,6 +4,8 @@ The open-source half of **Drew**, an AI Splunk admin teammate that works alongsi
 
 This repo holds everything that lives *inside* Splunk, plus a local lab to build and test it. Drew's agent (triage, scoring, knowledge graph, Slack messaging and approvals) is a separate, closed product and is **not** in this repo.
 
+Agents: see [AGENTS.md](AGENTS.md) and `.cursor/rules/` for how to work in this repo.
+
 | Part | Where | What it is |
 |---|---|---|
 | Splunk app | `drew_health/` | Health dashboards, `drew_hc_*` searches, and the `drew_ro` role (`default/authorize.conf`). Standalone value on install; connect Drew for more. The optional `drew_status` lookup can call Drew for live thresholds but ships **disabled** and fails open. |

@@ -1,0 +1,25 @@
+---
+description: Conventions for the drew_health Splunk app package
+globs: drew_health/**
+alwaysApply: false
+---
+
+# drew_health app
+
+- Put knowledge objects under `drew_health/default/` (`savedsearches.conf`, `macros.conf`, `transforms.conf`, views, `authorize.conf`).
+- Lookups CSVs in `drew_health/lookups/`; lookup scripts in `drew_health/bin/`.
+- Permissions in `drew_health/metadata/default.meta` — `drew_ro` + `admin` read.
+
+## Saved searches (`drew_hc_*`)
+
+- On-demand by default (`is_scheduled = 0`). Compact tables: &lt; 1000 rows, &lt; 60 s.
+- Result contract column order: `metric, value, trend, status, score, max_score, measured_at, object, fixable`.
+- **Forbidden SPL:** `collect`, `outputlookup`, `sendemail`, `savedsearch`, `loadjob`, `delete`.
+- Put lookback windows and index names in `macros.conf` for admin overrides.
+- Leave `status` / `score` empty for Drew; set `max_score` / `fixable` where applicable.
+- Note version-sensitive field names (`priority`, `dispatch_time`, …) must be confirmed on real Splunk.
+
+## Status lookup
+
+- `drew_status` is fail-open, **disabled by default** (`drew_status.conf`). No hardcoded endpoint; token from `storage/passwords` when enabled.
+- Do not wire colour into dashboards until proven. Outbound calls affect Splunk Cloud AppInspect.
