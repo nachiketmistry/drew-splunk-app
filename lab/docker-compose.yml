@@ -1,0 +1,22 @@
+# Local Splunk lab for building and testing drew_health.
+# The Splunk MCP Server app is pulled from Splunkbase at first start using your Splunkbase credentials.
+services:
+  splunk:
+    image: splunk/splunk:latest
+    container_name: drew-lab-splunk
+    environment:
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
+      SPLUNK_PASSWORD: ${SPLUNK_PASSWORD}
+      SPLUNKBASE_USERNAME: ${SPLUNKBASE_USERNAME}
+      SPLUNKBASE_PASSWORD: ${SPLUNKBASE_PASSWORD}
+      SPLUNK_APPS_URL: ${MCP_SERVER_APP_URL}
+    ports:
+      - "127.0.0.1:8001:8000"
+      - "127.0.0.1:8089:8089"
+    volumes:
+      - ../drew_health:/opt/splunk/etc/apps/drew_health
+      - ../roles/authorize.conf:/opt/splunk/etc/system/local/authorize.conf:ro
+      - splunk-var:/opt/splunk/var
+volumes:
+  splunk-var:

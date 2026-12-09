@@ -1,0 +1,4 @@
+# Everyone with drew_ro or admin can read; only admin can write.
+[]
+access = read : [ admin, drew_ro ], write : [ admin ]
+export = none
