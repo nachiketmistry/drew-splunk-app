@@ -1,0 +1,38 @@
+---
+description: Root uv tooling, conventional commits, and GitHub Releases
+globs: tools/**,tests/**,pyproject.toml,lab/**,.github/**
+alwaysApply: false
+---
+
+# Tooling and releases
+
+- Use **uv** at repo root only (`uv sync`, `uv run pytest`, `uv run ruff check …`).
+- Do not turn `drew_health` into a Python package; scripts there run on Splunk’s Python.
+- Keep lab IaC in `lab/` — never under `drew_health/`.
+- Lab installs MCP from `lab/vendor/*.tgz` (gitignored), not Splunkbase URL/creds.
+- Pin `SPLUNK_IMAGE` (default `splunk/splunk:10.6.2`). Never `:latest`.
+
+## Conventional Commits (required)
+
+```text
+feat(search): add drew_hc_search_kpis saved search
+fix(lookup): fail open on Drew status timeout
+ci: enforce conventional commits
+```
+
+- Enable hooks: `uv run python -m tools.install_git_hooks`
+- Prefer **squash merge** with a conventional PR title.
+- CI validates PR titles; `main` pushes validate commit subjects.
+
+## Make (preferred)
+
+```text
+make help | check | package | publish | lab | lab-down | hooks
+```
+
+- **GitHub `main` is the source of truth.** Never release uncommitted / dirty-tree work.
+- CI (`ci.yml`) builds: lint, test, package artifact.
+- Releases: Actions → **Release** (`release.yml`) on `workflow_dispatch` — always checks out `main`, packages, creates a GitHub Release with Conventional Commit notes since the last `v*` tag. Prefer draft first.
+- Local `make publish` / `tools.publish` refuse unless the tree is clean, branch is `main`, and `HEAD == origin/main`.
+- Store versioned artifacts on **GitHub Releases**, not in the git tree.
+- Version comes from `drew_health/default/app.conf` (`launcher.version` / `package.id`).

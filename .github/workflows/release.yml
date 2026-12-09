@@ -1,0 +1,53 @@
+name: release
+
+# Build and publish from GitHub main only (source of truth).
+# Actions → Release → Run workflow. Notes come from Conventional Commits since the last v* tag.
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a draft GitHub Release (recommended first)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Verify clean tip of origin/main
+        run: |
+          set -euo pipefail
+          git fetch origin main --quiet
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+
+      - name: Sync, lint, test, package
+        run: |
+          uv sync
+          uv run ruff check drew_health/bin tests tools
+          uv run pytest
+          uv run python -m tools.package
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REF: refs/heads/main
+        run: |
+          if [ "${{ inputs.draft }}" = "true" ]; then
+            uv run python -m tools.publish --draft
+          else
+            uv run python -m tools.publish
+          fi

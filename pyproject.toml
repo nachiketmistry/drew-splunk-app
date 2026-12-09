@@ -1,0 +1,39 @@
+# Root tooling only — not part of the Splunk app package.
+# App source of truth: drew_health/
+# Lab IaC: lab/
+# Versioned artifacts: build to dist/ (gitignored), publish to GitHub Releases
+
+[project]
+name = "drew-splunk-app-tools"
+version = "0.0.0"
+description = "Dev/CI tooling for packaging, testing, AppInspect, and publishing drew_health."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+]
+# Optional: Splunkbase / Cloud certification static analysis (heavy).
+cert = [
+    "splunk-appinspect>=3.0",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["drew_health/bin", "."]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+src = ["drew_health/bin", "tests", "tools"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

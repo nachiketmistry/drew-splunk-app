@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "drew-health-lab": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://localhost:8089/services/mcp",
+        "--header",
+        "Authorization: Bearer <MCP_TOKEN_FROM_lab/.mcp-token>"
+      ],
+      "env": {
+        "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+      }
+    }
+  }
+}

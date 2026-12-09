@@ -1,0 +1,4 @@
+# Proprietary Splunkbase packages — keep local only.
+*
+!.gitignore
+!README.md

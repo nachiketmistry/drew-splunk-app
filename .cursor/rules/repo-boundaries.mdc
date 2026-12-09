@@ -1,0 +1,32 @@
+---
+description: Core boundaries and layout for drew-splunk-app
+alwaysApply: true
+---
+
+# Repo boundaries
+
+This is the **open-source Splunk half** of Drew. Drew’s agent (triage, scoring, knowledge graph, Slack, approvals) is **private and lives elsewhere**.
+
+## Never add here
+
+- Agent / AI / LLM orchestration code
+- Scoring engines, knowledge graphs, Slack bots
+- Secrets, MCP tokens, hardcoded Drew API endpoints
+- Internal planning / slice notes in customer-visible `drew_health/` copy (see `product-copy.mdc`)
+
+## Layout (do not invent a new one)
+
+| Path | Purpose |
+|---|---|
+| `drew_health/` | Splunk app customers install (searches, dashboards, `authorize.conf` / `drew_ro`, lookups) |
+| `lab/` | Local Splunk IaC (Compose, bootstrap, vendored MCP `.tgz`) — **outside** the app package |}
+| `mcp/` | MCP Server guardrail examples only |
+| `tools/`, `pyproject.toml` | Root uv tooling (test, lint, package, AppInspect, publish) — **not** shipped in the app |
+| `tests/` | Offline unit tests |
+| `dist/` | Local build output (gitignored) |
+
+## Product split
+
+1. **Install `drew_health`** → dashboards + `drew_ro` role (standalone value).
+2. **Connect Drew / Cursor** (optional) → MCP as `drew_ro`, run only `drew_hc_*` searches.
+3. Lab agent wiring: `make lab-mcp` writes gitignored `.cursor/mcp.json` + `lab/.mcp-token`.

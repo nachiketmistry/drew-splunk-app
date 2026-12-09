@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Sync, lint, test, package
+        run: |
+          uv sync
+          uv run ruff check drew_health/bin tests tools
+          uv run pytest
+          uv run python -m tools.package
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drew_health-package
+          path: |
+            dist/*.tgz
+            dist/*.sha256
+          if-no-files-found: error
+
+  conventional-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Sync tooling
+        run: uv sync
+      - name: Validate PR title (squash-merge friendly)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: uv run python -m tools.check_commit_msg -m "$PR_TITLE"
+      - name: Validate commits on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          before="${{ github.event.before }}"
+          if [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            range="HEAD~1..HEAD"
+          else
+            range="${before}..HEAD"
+          fi
+          git log --pretty=format:%s "$range" | while IFS= read -r subject; do
+            [ -z "$subject" ] && continue
+            uv run python -m tools.check_commit_msg -m "$subject"
+          done

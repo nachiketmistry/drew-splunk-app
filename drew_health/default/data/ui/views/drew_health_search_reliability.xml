@@ -1,0 +1,311 @@
+<dashboard version="2" theme="light">
+  <label>Search Reliability</label>
+  <description>Search and alert reliability KPIs.</description>
+  <definition><![CDATA[
+{
+  "title": "Search Reliability",
+  "description": "Search and alert reliability KPIs.",
+  "inputs": {
+    "input_global_trp": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    },
+    "input_app": {
+      "type": "input.text",
+      "title": "App",
+      "options": {
+        "token": "tok_app",
+        "defaultValue": "*"
+      }
+    },
+    "input_owner": {
+      "type": "input.text",
+      "title": "Owner",
+      "options": {
+        "token": "tok_owner",
+        "defaultValue": "*"
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          }
+        }
+      }
+    }
+  },
+  "dataSources": {
+    "ds_kpis": {
+      "type": "ds.search",
+      "name": "Search reliability KPIs",
+      "options": {
+        "query": "| `drew_hc_search_kpis_search(\"$global_time.earliest$\", \"$global_time.latest$\", \"$tok_app$\", \"$tok_owner$\")`",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_scheduled_runs": {
+      "type": "ds.chain",
+      "name": "Scheduled runs",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"scheduled_runs\" | fields value"
+      }
+    },
+    "ds_success_ratio": {
+      "type": "ds.chain",
+      "name": "Success ratio",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"success_ratio\" | fields value"
+      }
+    },
+    "ds_skip_high": {
+      "type": "ds.chain",
+      "name": "Skip ratio (high priority)",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"skip_ratio_high_priority\" | fields value"
+      }
+    },
+    "ds_skip_default": {
+      "type": "ds.chain",
+      "name": "Skip ratio (default priority)",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"skip_ratio_default_priority\" | fields value"
+      }
+    },
+    "ds_not_running": {
+      "type": "ds.chain",
+      "name": "Searches not running",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"searches_not_running\" | fields value"
+      }
+    },
+    "ds_failing": {
+      "type": "ds.chain",
+      "name": "Searches failing",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"searches_failing\" | fields value"
+      }
+    },
+    "ds_alert_failing": {
+      "type": "ds.chain",
+      "name": "Alert actions failing",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"alert_actions_failing\" | fields value"
+      }
+    },
+    "ds_p95": {
+      "type": "ds.chain",
+      "name": "P95 dispatch latency",
+      "options": {
+        "extend": "ds_kpis",
+        "query": "| search metric=\"p95_dispatch_latency_sec\" | fields value"
+      }
+    },
+    "ds_mc_link": {
+      "type": "ds.search",
+      "name": "Detect monitoring console",
+      "options": {
+        "query": "| `drew_hc_monitoring_console_link`",
+        "enableSmartSources": true,
+        "queryParameters": {
+          "earliest": "-1m",
+          "latest": "now"
+        }
+      }
+    }
+  },
+  "visualizations": {
+    "viz_scheduled_runs": {
+      "type": "splunk.singlevalue",
+      "title": "Scheduled runs",
+      "dataSources": {
+        "primary": "ds_scheduled_runs"
+      },
+      "options": {}
+    },
+    "viz_success_ratio": {
+      "type": "splunk.singlevalue",
+      "title": "Success ratio",
+      "dataSources": {
+        "primary": "ds_success_ratio"
+      },
+      "options": {}
+    },
+    "viz_skip_high": {
+      "type": "splunk.singlevalue",
+      "title": "Skip ratio (high priority)",
+      "dataSources": {
+        "primary": "ds_skip_high"
+      },
+      "options": {}
+    },
+    "viz_skip_default": {
+      "type": "splunk.singlevalue",
+      "title": "Skip ratio (default)",
+      "dataSources": {
+        "primary": "ds_skip_default"
+      },
+      "options": {}
+    },
+    "viz_not_running": {
+      "type": "splunk.singlevalue",
+      "title": "Searches not running",
+      "dataSources": {
+        "primary": "ds_not_running"
+      },
+      "options": {}
+    },
+    "viz_failing": {
+      "type": "splunk.singlevalue",
+      "title": "Searches failing",
+      "dataSources": {
+        "primary": "ds_failing"
+      },
+      "options": {}
+    },
+    "viz_alert_failing": {
+      "type": "splunk.singlevalue",
+      "title": "Alert actions failing",
+      "dataSources": {
+        "primary": "ds_alert_failing"
+      },
+      "options": {}
+    },
+    "viz_p95": {
+      "type": "splunk.singlevalue",
+      "title": "P95 dispatch latency (s)",
+      "dataSources": {
+        "primary": "ds_p95"
+      },
+      "options": {}
+    },
+    "viz_kpi_table": {
+      "type": "splunk.table",
+      "title": "All KPIs",
+      "description": "",
+      "dataSources": {
+        "primary": "ds_kpis"
+      },
+      "options": {
+        "count": 50,
+        "showRowNumbers": false
+      }
+    },
+    "viz_mc_link": {
+      "type": "splunk.markdown",
+      "dataSources": {
+        "primary": "ds_mc_link"
+      },
+      "options": {
+        "markdown": "## Capacity and concurrency\n\nThis dashboard does not duplicate scheduler concurrency or capacity charts.\n\nOpen **$Detect monitoring console:result.console_name$ → Search → Scheduler Activity**:\n\n[$Detect monitoring console:result.link_path$]($Detect monitoring console:result.link_path$)"
+      }
+    }
+  },
+  "layout": {
+    "options": {
+      "showTitleAndDescription": true
+    },
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_main",
+          "label": "Search Reliability"
+        }
+      ],
+      "options": {
+        "showTabBar": false
+      }
+    },
+    "layoutDefinitions": {
+      "layout_main": {
+        "type": "grid",
+        "options": {
+          "width": 1200,
+          "height": 980,
+          "display": "auto",
+          "gutterSize": 8
+        },
+        "structure": [
+          {
+            "item": "viz_scheduled_runs",
+            "type": "block",
+            "position": {"x": 0, "y": 0, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_success_ratio",
+            "type": "block",
+            "position": {"x": 300, "y": 0, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_skip_high",
+            "type": "block",
+            "position": {"x": 600, "y": 0, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_skip_default",
+            "type": "block",
+            "position": {"x": 900, "y": 0, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_not_running",
+            "type": "block",
+            "position": {"x": 0, "y": 160, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_failing",
+            "type": "block",
+            "position": {"x": 300, "y": 160, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_alert_failing",
+            "type": "block",
+            "position": {"x": 600, "y": 160, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_p95",
+            "type": "block",
+            "position": {"x": 900, "y": 160, "w": 300, "h": 160}
+          },
+          {
+            "item": "viz_kpi_table",
+            "type": "block",
+            "position": {"x": 0, "y": 320, "w": 1200, "h": 420}
+          },
+          {
+            "item": "viz_mc_link",
+            "type": "block",
+            "position": {"x": 0, "y": 740, "w": 1200, "h": 220}
+          }
+        ]
+      }
+    },
+    "globalInputs": [
+      "input_global_trp",
+      "input_app",
+      "input_owner"
+    ]
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[
+{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}
+]]></meta>
+</dashboard>
