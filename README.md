@@ -45,4 +45,4 @@ Early scaffold. The first area being built is search and alert reliability (skip
 
 ## License
 
-[Apache 2.0](LICENSE).
+[AGPL-3.0](LICENSE) (GNU Affero General Public License v3.0).
