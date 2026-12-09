@@ -3,7 +3,8 @@
 Publish a versioned GitHub Release.
 
 Builds dist/<app>-<version>.tgz if needed, then `gh release create` with that
-artifact. Artifacts are not committed to git — GitHub Releases is the store.
+artifact and notes generated from Conventional Commits since the last v* tag.
+Artifacts are not committed to git — GitHub Releases is the store.
 Splunkbase upload remains a separate portal step.
 """
 
@@ -13,8 +14,11 @@ import argparse
 import shutil
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 from tools.app_version import ROOT, read_app_meta, release_basename
+from tools.conventional import release_notes_since_last_tag
 from tools.package import package
 
 DIST = ROOT / "dist"
@@ -26,6 +30,11 @@ def main() -> int:
         "--draft",
         action="store_true",
         help="create the GitHub Release as a draft",
+    )
+    parser.add_argument(
+        "--notes-file",
+        type=Path,
+        help="use this markdown file instead of auto-generated notes",
     )
     args = parser.parse_args()
 
@@ -46,30 +55,42 @@ def main() -> int:
         )
         return 2
 
+    if args.notes_file:
+        notes = args.notes_file.read_text(encoding="utf-8")
+    else:
+        notes = release_notes_since_last_tag(package_id, version)
+
     checksum = artifact.with_suffix(artifact.suffix + ".sha256")
     files = [str(artifact)]
     if checksum.is_file():
         files.append(str(checksum))
 
-    cmd = [
-        "gh",
-        "release",
-        "create",
-        tag,
-        *files,
-        "--title",
-        f"{package_id} {version}",
-        "--notes",
-        f"Packaged `{package_id}` {version} from `drew_health/`.\n\n"
-        "Install the `.tgz` in Splunk (Manage Apps → Install app from file), "
-        "or extract under `$SPLUNK_HOME/etc/apps/`.\n\n"
-        "Splunkbase certification/publish is a separate step.",
-    ]
-    if args.draft:
-        cmd.append("--draft")
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", suffix=".md", delete=False
+    ) as fh:
+        fh.write(notes)
+        notes_path = fh.name
 
-    print("running:", " ".join(cmd))
-    return subprocess.run(cmd, check=False).returncode
+    try:
+        cmd = [
+            "gh",
+            "release",
+            "create",
+            tag,
+            *files,
+            "--title",
+            f"{package_id} {version}",
+            "--notes-file",
+            notes_path,
+        ]
+        if args.draft:
+            cmd.append("--draft")
+
+        print("release notes:\n" + notes)
+        print("running:", " ".join(cmd))
+        return subprocess.run(cmd, check=False).returncode
+    finally:
+        Path(notes_path).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

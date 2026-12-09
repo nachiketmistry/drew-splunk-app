@@ -27,7 +27,7 @@ default-groups = ["dev"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["drew_health/bin"]
+pythonpath = ["drew_health/bin", "."]
 addopts = "-q"
 
 [tool.ruff]

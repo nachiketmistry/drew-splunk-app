@@ -32,13 +32,29 @@ Install `drew_health` and you get dashboards plus the `drew_ro` role. Connect Dr
 
 ```sh
 uv sync
+uv run python -m tools.install_git_hooks   # once per clone — Conventional Commits
 uv run pytest
 uv run ruff check drew_health/bin tests tools
-uv run python -m tools.package          # → dist/drew_health-<version>.tgz
-uv sync --group cert                    # optional AppInspect
+uv run python -m tools.package             # → dist/drew_health-<version>.tgz
+uv sync --group cert                       # optional AppInspect
 uv run --group cert python -m tools.appinspect
-uv run python -m tools.publish --draft  # GitHub Release (gh); not committed to git
+uv run python -m tools.publish --draft     # GitHub Release + notes from commits
 ```
+
+### Conventional Commits
+
+Commit messages and PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) so release notes can be generated automatically:
+
+```text
+feat(search): add drew_hc_search_kpis saved search
+fix(lookup): fail open when Drew status API times out
+ci: enforce conventional commits in CI
+```
+
+- Local: `.githooks/commit-msg` (enable with `uv run python -m tools.install_git_hooks`)
+- CI: PR titles are validated; pushes to `main` validate each commit subject
+- Prefer **squash merge** with a conventional PR title so `main` stays a clean changelog
+- `tools.publish` builds GitHub Release notes from `feat` / `fix` / … since the last `v*` tag
 
 Versioned installs for reference live on **[GitHub Releases](https://github.com/nachiketmistry/drew-splunk-app/releases)** (`vX.Y.Z` + `.tgz`), not in the tree.
 
